@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="760" height="480" fill="#fbfdfc"/>
+  <text x="380" y="40" font-size="24" font-weight="700" text-anchor="middle" fill="#1f2d3d">四类理财去处：风险与收益</text>
+  <text x="380" y="66" font-size="14" text-anchor="middle" fill="#7a8a99">越往右上，潜在收益越高，但风险也越大</text>
+
+  <!-- axes -->
+  <line x1="90" y1="410" x2="710" y2="410" stroke="#c3ccd6" stroke-width="2"/>
+  <line x1="90" y1="410" x2="90" y2="90" stroke="#c3ccd6" stroke-width="2"/>
+  <text x="710" y="435" font-size="14" text-anchor="end" fill="#7a8a99">风险 →</text>
+  <text x="70" y="100" font-size="14" text-anchor="end" fill="#7a8a99">收益</text>
+  <text x="70" y="110" font-size="14" text-anchor="end" fill="#7a8a99">↑</text>
+
+  <!-- trend arrow -->
+  <line x1="120" y1="380" x2="670" y2="140" stroke="#d9e2ec" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- point 1: 存款 -->
+  <circle cx="170" cy="358" r="30" fill="#4caf82"/>
+  <text x="170" y="363" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">存款</text>
+  <text x="170" y="410" font-size="12" text-anchor="middle" fill="#4a5a6a">风险极低</text>
+  <text x="170" y="300" font-size="12" text-anchor="middle" fill="#4a5a6a">约 1%~2.5%</text>
+
+  <!-- point 2: 国债 -->
+  <circle cx="300" cy="330" r="30" fill="#3d9970"/>
+  <text x="300" y="335" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">国债</text>
+  <text x="300" y="272" font-size="12" text-anchor="middle" fill="#4a5a6a">最安全·略高</text>
+
+  <!-- point 3: 基金 -->
+  <circle cx="460" cy="248" r="34" fill="#f0ad4e"/>
+  <text x="460" y="253" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">基金</text>
+  <text x="460" y="188" font-size="12" text-anchor="middle" fill="#4a5a6a">有涨有跌·长期看好</text>
+
+  <!-- point 4: 股票 -->
+  <circle cx="640" cy="165" r="34" fill="#e57373"/>
+  <text x="640" y="170" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">股票</text>
+  <text x="640" y="118" font-size="12" text-anchor="middle" fill="#4a5a6a">高波动·可能大亏</text>
+
+  <text x="380" y="465" font-size="12" text-anchor="middle" fill="#9aa7b3">小白起步顺序：先把地基（存款/国债）打牢，再用闲钱定投基金</text>
+</svg>

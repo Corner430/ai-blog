@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 720" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="820" height="720" fill="#fbfdfc"/>
+  <text x="410" y="40" font-size="24" font-weight="700" text-anchor="middle" fill="#1f2d3d">选基金决策流程：照着走就不选错</text>
+  <text x="410" y="66" font-size="14" text-anchor="middle" fill="#7a8a99">红色 = 跳过 / 别碰，绿色 = 正确路径</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#9aa7b3"/>
+    </marker>
+  </defs>
+
+  <!-- connectors -->
+  <g stroke="#9aa7b3" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M300,128 L300,160"/>
+    <path d="M300,220 L560,250" /><!-- 行情页 -> 跳过 -->
+    <path d="M300,220 L300,290" /><!-- 基金产品 -->
+    <path d="M300,350 L560,380" /><!-- 带增强 -> 避开 -->
+    <path d="M300,350 L300,420" /><!-- 纯指数 -->
+    <path d="M300,480 L560,510" /><!-- 纯ETF -> 跳过 -->
+    <path d="M300,480 L300,548" /><!-- 普通/联接 -->
+    <path d="M300,600 L300,632"/>
+  </g>
+  <g fill="#7a8a99" font-size="12">
+    <text x="315" y="150">打开支付宝搜"沪深300"</text>
+    <text x="400" y="240">"指数"行情页</text>
+    <text x="315" y="278">基金产品</text>
+    <text x="400" y="370">名字带"增强"</text>
+    <text x="315" y="408">否，纯指数</text>
+    <text x="400" y="500">纯 ETF</text>
+    <text x="315" y="538">普通指数/ETF联接</text>
+  </g>
+
+  <!-- start -->
+  <rect x="150" y="88" width="300" height="40" rx="20" fill="#f0ad4e" stroke="#d18b1f"/>
+  <text x="300" y="113" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">想买基金，打开支付宝</text>
+
+  <!-- decision 1 -->
+  <rect x="175" y="160" width="250" height="60" rx="10" fill="#fff" stroke="#c3ccd6"/>
+  <text x="300" y="196" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2d3d">这一项是什么？</text>
+
+  <!-- skip 1 -->
+  <rect x="540" y="230" width="230" height="52" rx="10" fill="#fdeeee" stroke="#e57373"/>
+  <text x="655" y="252" font-size="13" font-weight="700" text-anchor="middle" fill="#a33">❌ 只能看行情</text>
+  <text x="655" y="270" font-size="12" text-anchor="middle" fill="#4a5a6a">如 1B0300.SH，不能买</text>
+
+  <!-- decision 2 -->
+  <rect x="175" y="290" width="250" height="60" rx="10" fill="#fff" stroke="#c3ccd6"/>
+  <text x="300" y="326" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2d3d">名字带"增强/指增"吗？</text>
+
+  <rect x="540" y="360" width="230" height="52" rx="10" fill="#fdeeee" stroke="#e57373"/>
+  <text x="655" y="382" font-size="13" font-weight="700" text-anchor="middle" fill="#a33">❌ 波动大</text>
+  <text x="655" y="400" font-size="12" text-anchor="middle" fill="#4a5a6a">新手先避开</text>
+
+  <!-- decision 3 -->
+  <rect x="175" y="420" width="250" height="60" rx="10" fill="#fff" stroke="#c3ccd6"/>
+  <text x="300" y="456" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2d3d">是哪种类型？</text>
+
+  <rect x="540" y="490" width="230" height="52" rx="10" fill="#fdeeee" stroke="#e57373"/>
+  <text x="655" y="512" font-size="13" font-weight="700" text-anchor="middle" fill="#a33">❌ 要盘中下单</text>
+  <text x="655" y="530" font-size="12" text-anchor="middle" fill="#4a5a6a">不好定投，跳过</text>
+
+  <!-- check -->
+  <rect x="150" y="548" width="300" height="52" rx="10" fill="#eef7f2" stroke="#4caf82"/>
+  <text x="300" y="570" font-size="13" font-weight="700" text-anchor="middle" fill="#2f5d4a">✅ 规模几十亿以上 · 费率越低越好</text>
+  <text x="300" y="588" font-size="12" text-anchor="middle" fill="#2f5d4a">A/C 类随意，图省事选 C</text>
+
+  <!-- done -->
+  <rect x="150" y="632" width="300" height="52" rx="10" fill="#4caf82" stroke="#3d9970"/>
+  <text x="300" y="654" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">点"定投"</text>
+  <text x="300" y="672" font-size="12" text-anchor="middle" fill="#eaf7f0">设每月固定金额 → 完成</text>
+</svg>
