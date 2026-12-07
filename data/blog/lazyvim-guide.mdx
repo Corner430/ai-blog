@@ -478,6 +478,35 @@ return {
 
 首次使用需要登录。插件会打开浏览器让你登录力扣，获取 Cookie 后就可以在 Neovim 中完成所有操作。
 
+### 9.6 Claude Code 集成
+
+LazyVim 提供了 `ai.claudecode` extra，把 Claude Code 接进编辑器，不用来回切终端。
+
+启用方式（`lazyvim.json`）：
+
+```json
+{ "extras": ["lazyvim.plugins.extras.ai.claudecode"] }
+```
+
+也可以在 Neovim 里执行 `:LazyExtras`，找到 `ai.claudecode` 按 `x` 启用。
+
+| 按键         | 功能                                |
+| ------------ | ----------------------------------- |
+| `<leader>ac` | 开关 Claude 窗口                    |
+| `<leader>af` | 聚焦到 Claude 窗口                  |
+| `<leader>ar` | 恢复上次会话（`--resume`）          |
+| `<leader>aC` | 继续上次对话（`--continue`）        |
+| `<leader>ab` | 把当前 buffer 加入上下文            |
+| `<leader>as` | 把选中的代码发给 Claude（可视模式） |
+| `<leader>aa` | 接受 diff                           |
+| `<leader>ad` | 拒绝 diff                           |
+
+底层依赖 `coder/claudecode.nvim`，需要本机已安装 `claude` CLI。
+
+> 在 Cursor 里也有官方扩展 `Anthropic.claude-code`，体积更小、和编辑器集成更深。
+> 两边可以共用同一份 CLI 配置，但**不要把同一个会话同时开在两个地方** ——
+> 会出现消息互相覆盖的提示。
+
 ## 10 SSH 剪贴板互通（OSC52）
 
 通过 SSH 使用 LazyVim 时，默认无法将复制的内容粘贴到本地电脑。安装器会自动配置 OSC52 协议解决这个问题。
@@ -591,12 +620,16 @@ LazyVim 的 `lang.markdown` Extra 包含 markdown-preview.nvim 插件，但在 S
 
 当你有多台远程开发机时，可以用以下策略管理。
 
-### 12.1 本地轻量 + 远程完整
+### 12.1 一套配置，多台机器
 
-- **本机 (macOS)**：只启用常用的几个 Extras (如 clangd, python, json, markdown)，保持轻量
-- **远程服务器**：通过安装脚本部署完整配置，启用全部 14 个 Extras
+早期可以按「本机轻量 + 远程完整」来区分，但现在更推荐**所有机器用同一套配置**：
 
-这样本机启动快、占用少，重活放到远程服务器上。
+- extras 一共 17 个，其中 14 个带 `recommended` 守卫 —— **只有打开对应类型的项目时才真正加载**
+- 所以「全开」并不会拖慢启动，本机和服务器用同一份配置反而更容易排查问题
+- 真正影响性能的是插件数量和 LSP 进程，而不是 extras 列表的长度
+
+如果你确实想区分，让**远程**更完整、**本地**精简是合理的方向，但要注意：
+两边配置分叉后，在一台机器上验证过的行为，换一台不一定重现。
 
 ### 12.2 SSH 别名管理
 
@@ -612,7 +645,33 @@ alias ssh-gpu='ssh -L 8889:localhost:8888 root@gpu-server -p 36000'
 
 ### 12.3 配置同步
 
-所有机器都用同一套安装脚本 ([lazyvim-installer](https://github.com/corner430/lazyvim-installer)) 部署，确保配置一致。更新配置时只需更新仓库，然后在每台机器上重新运行安装脚本。
+推荐做法：**把 `~/.config/nvim` 本身变成 git 仓库**，让仓库就是配置，而不是「用脚本分发配置」。
+
+```bash
+# 新机器：直接克隆到配置目录
+git clone git@github.com:Corner430/lazyvim-installer.git ~/.config/nvim
+
+# 老机器：普通 pull
+cd ~/.config/nvim && git pull
+```
+
+关键在于**什么进仓库、什么不进**：
+
+| 内容                               | 大小        | 进仓库 | 原因                                             |
+| ---------------------------------- | ----------- | ------ | ------------------------------------------------ |
+| `lua/`、`init.lua`、`lazyvim.json` | 几十 KB     | ✅     | 配置本体                                         |
+| `lazy-lock.json`                   | 8 KB        | ✅     | **插件版本锁**，缺了它每台机器装到的版本可能不同 |
+| `pack/`                            | 可达数百 MB | ❌     | 手动安装的插件，含二进制                         |
+| `~/.local/share/nvim`              | 1~2 GB      | ❌     | lazy.nvim 的插件目录，按 lock 文件自动重建       |
+
+`lazy-lock.json` 是这个方案的核心：它记录每个插件的精确 commit，
+`git pull` 之后再执行 `:Lazy restore`，就能把插件还原到完全一致的版本。
+
+> ⚠️ **不要用「重新运行安装脚本」来同步**。旧版安装脚本会
+> `rm -rf ~/.local/share/nvim` 再 clone 一个空白的 LazyVim starter，
+> 在已配置的机器上运行等于把配置和插件全部清空。
+> 现在的脚本已改为非破坏性：检测到已有配置时只做 `git pull`，
+> 其余情况直接中止并提示使用 `--force`。
 
 ## 13 从传统 Vim 迁移
 
