@@ -1,0 +1,236 @@
+---
+title: 'iTerm2 深度配置：从字体、状态栏到配置托管'
+date: '2026-12-14'
+tags: ['开发工具']
+draft: false
+images: ['/static/images/blog/covers/cover-devtools.png']
+summary: 'macOS 终端的第一层是 iTerm2。这篇讲字体与配色为什么不冲突、状态栏该放什么、热键窗口怎么配、Natural Text Editing 在 vi-mode 下的坑，以及如何把整个配置纳入 dotfiles 一条命令还原。'
+---
+
+## 1 终端的三层
+
+平时敲命令的环境其实由三层叠起来：
+
+| 层                                       | 负责                                         | 换掉会怎样                           |
+| ---------------------------------------- | -------------------------------------------- | ------------------------------------ |
+| 终端模拟器（iTerm2）                     | 渲染字符、字体、配色、分屏、复制粘贴、快捷键 | 观感和手感全变，shell 与插件不受影响 |
+| Shell（zsh + Oh My Zsh + Powerlevel10k） | 提示符、补全、别名、环境变量                 | 命令还能跑，但提示符和补全回到素颜   |
+| 复用器（tmux）                           | 会话保持、远程断线恢复                       | 本地可不用，SSH 场景必备             |
+
+三者职责不重叠，所以配置也各管各的：**字体和配色归终端，提示符归 shell，会话归 tmux**。搞清这一点，后面所有选项都不会互相打架。
+
+本文只讲第一层。shell 见《Oh My Zsh 完全配置指南》，tmux 见《tmux 实用指南》。
+
+## 2 字体：先解决字形，再谈美观
+
+写代码和看日志都绕不开三类特殊字符：Powerline 分隔符（提示符里的箭头）、Nerd Font 图标（Git 分支、文件类型）、以及 box drawing（表格边框）。
+
+不装补丁字体的话，它们会显示成方框或问号。解决办法是装一份 Nerd Font 补丁字体，在 **Settings → Profiles → Text** 里设为 `Normal Font`：
+
+```
+CaskaydiaCove Nerd Font Mono 16
+```
+
+几点经验：
+
+- **要选 Mono 变体**。非 Mono 的 Nerd 字体是双宽字形，在终端里会把对齐搞乱。
+- **字号 16 是 2 倍缩放下 1080p 屏的舒适值**；4K 屏可以到 18–20。改完记得顺手调 `Rows`/`Columns`，否则窗口大小和字号的组合会显得很怪。
+- **「Draw Powerline Glyphs」要开**，让 iTerm2 自己绘制分隔符，比字体里的字形对齐更准。
+- **中文字符宽度的老问题**：Nerd 字体通常不含 CJK，中文会回退到系统字体（macOS 是苹方）。中英文混排时，全角字和半角字的比例在多数场景是 2:1，能对齐；但如果你对表格对齐要求苛刻，可以另设 `Use Non-ASCII Font`，指定一款等宽的 CJK 字体（比如更纱黑体 Sarasa Mono SC）。多数人不需要，因为这会增加一个额外的字体依赖。
+
+## 3 配色：为什么必须关掉 Bright Bold
+
+我用的配色是 Solarized，浅色深色各一套，跟随系统切换（`Use Separate Colors for Light and Dark Mode`）。
+
+Solarized 有个特别之处：它的 16 色不是"8 个基础色 + 8 个更亮的版本"，而是**亮度递进的一组色阶**，设计上就是要让前景色和背景色的对比保持在相近的感知亮度上。ANSI 9–15（亮色）在深色背景下，颜色值反而比 0–7 更接近背景。
+
+于是问题来了：iTerm2 默认开启 **「Use Bright Bold」**，会把粗体文字渲染成亮色。在别的配色方案里这没问题，但在 Solarized 下，粗体文字会变得**比正文更淡**，看起来像被禁用了。
+
+改法：**Settings → Profiles → Colors → 取消勾选 Use Bright Bold**。
+
+这条经验还可以推广：换任何配色时，如果发现粗体发灰、或者某些颜色"看不清"，先怀疑这个选项。以 ANSI 色阶为设计基础的配色（Solarized、Gruvbox 的某些变体）都受影响。
+
+## 4 状态栏：只放真正需要抬头看的东西
+
+iTerm2 的状态栏（Settings → Profiles → Session → Status bar）是一条可以自由组合的组件带。常见组件和我的取舍：
+
+| 组件       | 要不要 | 理由                                 |
+| ---------- | ------ | ------------------------------------ |
+| CPU / 内存 | 要     | 编译卡顿时一眼能看出是不是机器的问题 |
+| 网络吞吐   | 要     | `git push`、传文件时心里有数         |
+| 时钟       | 要     | 全屏终端里看不到系统菜单栏           |
+| Git 分支   | 不要   | Powerlevel10k 提示符里已经有了，重复 |
+| 当前任务名 | 不要   | 同上，p10k 显示得更完整              |
+| 电池       | 视机器 | 笔记本可以留                         |
+
+原则是：**提示符已经表达的信息，状态栏不要重复**。状态栏是常驻的横条，多一个组件就少一分内容宽度。
+
+顺带说一个相关设置：`Dim inactive split panes`（未激活的分屏变暗）值设为 0.15，在多分屏时能立刻看出焦点在哪。比边框变色更直观。
+
+## 5 热键窗口：一条随时可用的下拉终端
+
+iTerm2 的 hotkey window 是它相对其他终端最有价值的功能之一：按一个快捷键，从屏幕顶部滑下一个终端，失去焦点自动收回。查个命令、跑个脚本、看一眼日志，都不用切窗口。
+
+它的配置不是写在 plist 里，而是**动态 profile（JSON）**。原因是动态 profile 是 iTerm2 官方提供的"用文件管理 profile"的机制，改完保存文件就生效，不用点界面。
+
+完整配置如下，放到 `~/Library/Application Support/iTerm2/DynamicProfiles/hotkey.json`：
+
+```json
+{
+  "Profiles": [
+    {
+      "Name": "Hotkey",
+      "Guid": "HOTKEY-0001-0000-0000-000000000001",
+      "Dynamic Profile Parent Name": "Default",
+      "Has Hotkey": true,
+      "HotKey Key Code": 49,
+      "HotKey Modifier Flags": 524288,
+      "HotKey Activated By Modifier": false,
+      "HotKey Window Floats": true,
+      "HotKey Window AutoHides": true,
+      "HotKey Window Animates": true,
+      "Window Type": 9,
+      "Rows": 32,
+      "Columns": 200,
+      "Transparency": 0.12,
+      "Blur": true,
+      "Working Directory": "/Users/you",
+      "Custom Directory": "Yes",
+      "Jobs to Ignore": []
+    }
+  ]
+}
+```
+
+几个字段值得解释：
+
+- `HotKey Key Code: 49` 是空格键，`Modifier Flags: 524288` 是 Option。合起来就是 **⌥Space**。
+- `Window Type: 9` 表示"从顶部滑下的面板"，不是普通窗口。
+- `Dynamic Profile Parent Name: Default` 让它继承 Default profile 的字体配色，只覆盖窗口行为。**这是关键**：改字体只需要改 Default，热键窗口自动跟着变。
+- `Custom Directory: "Yes"` 配合 `Working Directory` 指定起始目录。注意值里不要写 `~`，iTerm2 不展开它，要写绝对路径。
+- `Jobs to Ignore: []` 清空默认值。默认会忽略 `ssh`、`vim` 等前台进程，意味着这些进程运行时窗口不会自动隐藏——如果你希望它始终按焦点收回，就留空。
+
+> 小坑：如果你在 plist 里也存了一份 Hotkey profile 的副本（iTerm2 会这么做），`Custom Command` 之类的字段可能和 JSON 不一致。以 JSON 为准，并且**在 JSON 里显式写出**你需要覆盖的字段，避免继承到意外的值。
+
+## 6 键位：Natural Text Editing 及其陷阱
+
+macOS 用户在终端里最不习惯的是行编辑：按 `←` 只能一格一格移，`⌫` 只能一个字符一个字符删。iTerm2 提供了内置的键位预设 **Natural Text Editing**（Settings → Profiles → Keys → Key Mappings → Presets），把 macOS 的肌肉记忆映射到终端的控制序列：
+
+| 按键    | 发送序列            | shell 里的效果  |
+| ------- | ------------------- | --------------- |
+| ⌘← / ⌘→ | `Ctrl-A` / `Ctrl-E` | 跳到行首 / 行尾 |
+| ⌘⌫      | `Ctrl-U`            | 删除整行        |
+| ⌥← / ⌥→ | `Esc b` / `Esc f`   | 按词移动        |
+| ⌥⌫      | `Esc DEL`           | 删除前一个词    |
+| ⌥fn⌫    | `Esc d`             | 删除后一个词    |
+
+**坑在这里**：`⌥←` 发出的 `Esc b` 是 Emacs 键位的读法。如果你在 zsh 里开了 **vi-mode**（`plugins=(... vi-mode ...)`），插入模式下 `Esc` 是"回到普通模式"的指令，后面那个 `b` 就成了普通模式里的"退一个词"，光标和程序的预期完全对不上。
+
+解决方法是给插入模式补上这四个 Esc 序列的绑定：
+
+```zsh
+# vi-mode 插入模式下支持 iTerm2「Natural Text Editing」键位发出的 Esc 序列
+bindkey -M viins '^[b' backward-word
+bindkey -M viins '^[f' forward-word
+bindkey -M viins '^[^?' backward-kill-word   # ⌥⌫
+bindkey -M viins '^[d' kill-word            # ⌥fn⌫
+```
+
+放到 `.zshrc` 里 `source $ZSH/oh-my-zsh.sh` 之后。验证：
+
+```bash
+bindkey -M viins '^[^?'    # 应输出 "^[^?" backward-kill-word
+```
+
+还有一个连带影响值得知道：**⌘← 是 `Ctrl-A`**，所以在 vim/nvim 里按它会触发"数字加一"。这是 vim 的历史包袱，不是 iTerm2 的问题。如果你在编辑器里常用这个组合，可以单独去掉这两条映射。
+
+## 7 剪贴板：OSC 52 是贯穿三层的那根线
+
+在本地终端里，选中即复制、⌘V 粘贴就够了。但一旦套上 tmux、或者 SSH 到远程，剪贴板就断了——远程机器上没有"剪贴板"这个东西。
+
+答案是 **OSC 52**：终端控制序列里专门用来"让终端把这段文本放进系统剪贴板"的一条。程序发出它，终端负责落盘。
+
+iTerm2 侧要做三件事：
+
+1. **Settings → General → Selection → Applications in terminal may access clipboard**（允许程序写剪贴板）
+2. Profile 里 `set-clipboard external` 的对应项：允许外部程序（vim 等）发出的 OSC 52 通过
+3. 不要在 tmux 里把 `set-clipboard` 设为 `off`
+
+tmux 侧的完整做法（包括 `allow-passthrough` 和转发脚本）见《tmux 实用指南》第 9 节。这里只需要记住一个判断方法：**复制不到系统剪贴板时，从远端往近端逐层排查**——程序发了吗、tmux 放行了吗、终端接受了吗。
+
+## 8 把配置纳入版本控制
+
+iTerm2 没有单一配置文件，但它提供了官方的"用文件夹存配置"机制：
+
+**Settings → General → Preferences → Load settings from a custom folder**
+
+指向一个目录（我用 `~/.dotfiles/iterm2`），iTerm2 启动时从这里读、退出时写回。配合 git，每次改设置都有 diff、可以回滚。
+
+### 8.1 一个必须知道的坑
+
+iTerm2 回写 plist 时，**不会把「从自定义文件夹加载」这两个开关本身写进去**。因为它们必须先于"加载哪个文件夹"生效，属于引导阶段的参数，只存在 `~/Library/Preferences/` 里。
+
+后果是：**在新机器上 clone 了仓库，iTerm2 也不会自动去读它**。必须手动设置一次：
+
+```bash
+defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+defaults write com.googlecode.iterm2 PrefsCustomFolder ~/.dotfiles/iterm2
+```
+
+（在 iTerm2 退出状态下执行，然后启动。）
+
+顺带说，这个机制还有个好处：plist 是文本 XML，配 `gitattributes` 的 textconv 之后，diff 是可读的：
+
+```
+*.plist diff=plist
+```
+
+```
+diff.plist.textconv plutil -convert xml1 -o - --
+diff.plist.binary true
+```
+
+### 8.2 哪些不该进仓库
+
+- **密钥**：AI 服务的 key、云厂商的 token。放进 `~/.zshrc.local` 之类的本机文件，仓库里只留 `*.example` 模板。
+- **动态 profile 的完整副本**：iTerm2 会把动态 profile 的内容也写进 plist，等于同一份配置存了两处。改的时候要改 JSON，或者干脆接受 plist 里那份是快照。
+- **窗口位置、最近打开的文件**之类的状态：属于噪声，diff 时只会干扰阅读。
+
+### 8.3 一条命令还原
+
+把这些整理好之后，新机器上的流程可以压缩成：
+
+```bash
+git clone <repo> ~/.dotfiles
+~/.dotfiles/install.sh
+```
+
+脚本负责装依赖（Brewfile）、建软链接、写那两个引导开关、链接动态 profile。**先退出 iTerm2**，因为它要改偏好设置。
+
+如果只想更新 shell 和 tmux 的配置、不想动 iTerm2，很多脚本会提供一个只建链接的模式：
+
+```bash
+~/.dotfiles/install.sh --links-only
+```
+
+## 9 小结
+
+iTerm2 的配置项数量可观，但真正影响日常使用的只有几类：
+
+1. **字体**：Nerd Font 的 Mono 变体，解决字形问题
+2. **配色**：以 ANSI 色阶为基础的配色（如 Solarized）要关掉 Bright Bold
+3. **状态栏**：只放提示符没有的信息
+4. **热键窗口**：用动态 profile 管理，继承 Default
+5. **键位**：Natural Text Editing 要配合 vi-mode 的 `bindkey` 才完整
+6. **剪贴板**：OSC 52 打通终端 → tmux → 远程
+7. **托管**：custom folder + git，注意两个引导开关要手动写
+
+剩下的都是锦上添花。把这几条做对，再配合一套顺手的 shell 和 tmux 配置，终端就不再需要"适应"了。
+
+---
+
+延伸阅读：
+
+- 《Oh My Zsh 完全配置指南》——提示符、补全、插件
+- 《tmux 实用指南》——会话保持与 OSC 52 转发
+- 《LazyVim 完全指南》——编辑器一层
