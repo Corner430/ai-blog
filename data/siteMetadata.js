@@ -6,7 +6,7 @@ const siteMetadata = {
   description: '一个探索编程、AI 和技术实践的开发者博客',
   language: 'zh-CN',
   theme: 'system', // system, dark or light
-  siteUrl: 'https://corner430-ai-blog.vercel.app',
+  siteUrl: 'https://blog.corner430.eu.org',
   siteRepo: 'https://github.com/Corner430/ai-blog',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,
   socialBanner: `${process.env.BASE_PATH || ''}/static/images/twitter-card.png`,
